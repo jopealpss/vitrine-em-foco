@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Retorno de autorização · Vitrine em Foco</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#16303d;font:16px/1.55 system-ui,sans-serif}
+header{background:#102e40;color:white;padding:20px 6%;font-size:20px;font-weight:bold}
+main{width:min(560px,92%);margin:9vh auto;background:white;border:1px solid #d6e3e6;border-radius:20px;padding:clamp(20px,5vw,40px)}
+strong{color:#006d5b;letter-spacing:1px;font-size:13px}h1{font-size:28px;line-height:1.2;margin:14px 0}p,small{color:#456073}
+button,input{font:inherit;width:100%;padding:13px;border-radius:9px;border:1px solid #aac4c8;margin:6px 0}
+button{color:white;background:#006d5b;cursor:pointer;font-weight:bold}small{display:block;margin-top:18px}
+</style>
+<header>Vitrine em Foco</header>
+<main>
+<strong>CONEXÃO COM O MERCADO LIVRE</strong>
+<h1 id="titulo">Aguardando autorização</h1>
+<p id="aviso" role="status">Para começar, abra o painel local e escolha Produtos → Conectar API do Mercado Livre.</p>
+<button hidden>Copiar retorno</button>
+<input hidden type="password" readonly autocomplete="off" aria-label="Retorno para copiar manualmente">
+<small>Não compartilhe o retorno. Cole apenas no painel local que iniciou a autorização. Esta página não solicita senha.</small>
+</main>
+<script>
+(() => {
+  const titulo = document.querySelector('#titulo'), aviso = document.querySelector('#aviso')
+  const botao = document.querySelector('button'), campo = document.querySelector('input')
+  const origem = new URL(location.href)
+  const dados = origem.searchParams
+  if (!origem.search && !origem.hash) return
+  history.replaceState(null, '', origem.pathname)
+  if (dados.has('error') || !['code','state'].every(k => dados.getAll(k).length === 1 && dados.get(k))) {
+    titulo.textContent = 'Autorização não concluída'
+    aviso.textContent = 'Volte ao painel local e reinicie a conexão.'
+    return
+  }
+  const retorno = origem.origin + origem.pathname + '?' + new URLSearchParams({code:dados.get('code'),state:dados.get('state')})
+  titulo.textContent = 'Retorno recebido'
+  aviso.textContent = 'Copie o retorno, volte à aba do painel local, cole no campo de retorno e clique em Concluir conexão.'
+  botao.hidden = false
+  botao.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(retorno)
+      botao.textContent = 'Copiado ✓'
+    } catch {
+      campo.hidden = false
+      campo.value = retorno
+      campo.select()
+      aviso.textContent = 'Pressione Ctrl+C para copiar o campo selecionado. Cole no painel local e clique em Concluir conexão.'
+    }
+  }
+  window.addEventListener('pagehide', () => {campo.value=''; botao.onclick=null; botao.hidden=true})
+})()
+</script>
+</html>
