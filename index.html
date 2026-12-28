@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Vitrine em Foco • Demonstração</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#16303d;font:16px/1.55 system-ui,sans-serif}
+header{background:#102e40;color:white}header div,main{width:min(1060px,92%);margin:auto}
+header div,.linha{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header div{padding:21px 0;font-size:20px}header span{color:#93edcf;font-size:14px}
+main{padding:42px 0}h1,h2,p{margin:0 0 14px}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;line-height:1.1}
+p{max-width:800px;color:#456073}h2{font-size:20px}section{background:white;border:1px solid #d6e3e6;border-radius:16px;padding:22px;margin-top:20px}
+article{border-top:1px solid #dfebee;padding:18px 0}article:last-child{padding-bottom:0}
+button,select{font:inherit;padding:10px 14px;border:1px solid #aac4c8;border-radius:9px;background:white;color:inherit;cursor:pointer}
+button{color:white;background:#006d5b;border-color:#006d5b}button:hover{background:#104636}
+small,s{color:#577181}strong{color:#006d5b}pre{white-space:pre-wrap;font:inherit;background:#ecf8f3;padding:18px;border-radius:12px}
+.grade{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}footer{margin:25px 0;color:#496574}
+@media(max-width:800px){.grade{display:block}}
+</style>
+<header><div><b>Vitrine em Foco</b><span>Demonstração interativa · Dados fictícios</span></div></header>
+<main>
+<h1>Do ranking à oferta</h1>
+<p>Painel individual para consultar produtos mais vendidos por categoria, comparar preços e preparar textos de divulgação como afiliado do Mercado Livre.</p>
+<div class="grade">
+<section><h2>1. Consulte o ranking</h2>
+<label>Categoria <select id="categoria"><option>Informática</option><option>Casa e decoração</option><option>Games</option></select></label>
+<div id="lista"></div></section>
+<section><h2>2. Revise a oferta</h2>
+<p>Na aplicação, o Gemini sugere três ofertas para revisão. Aqui, escolha um produto para testar uma prévia simulada.</p>
+<label><input id="cupom" type="checkbox"> Incluir cupom de exemplo</label>
+<pre id="texto" aria-live="polite"></pre>
+<small>O usuário gera o link manualmente na ferramenta oficial de afiliados e o insere no painel antes de compartilhar.</small></section>
+</div>
+<footer><b>Como funciona a integração</b><p>A aplicação foi projetada para consultar o ranking, os preços e os dados de catálogo pela API oficial com autorização OAuth. Não altera anúncios, preços, pedidos ou pagamentos. A publicação das ofertas é manual.</p>
+<small>Projeto independente. Esta demonstração funciona localmente no navegador, sem login, chamadas à API ou coleta de dados pessoais.</small></footer>
+</main>
+<script>
+const grupos=[
+  [['Mouse sem fio',100,75],['Teclado compacto',200,160],['Suporte para notebook',80,72]],
+  [['Luminária de mesa',120,90],['Kit de organizadores',60,48],['Jogo de almofadas',100,85]],
+  [['Controle sem fio',200,140],['Headset gamer',180,144],['Mousepad grande',50,45]]
+]
+const dinheiro=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const categoria=document.querySelector('#categoria'),cupom=document.querySelector('#cupom')
+let escolhido
+function revisar(item){
+  escolhido=item
+  const [nome,de,por]=item
+  document.querySelector('#texto').textContent=[nome,'','De '+dinheiro(de)+' por '+dinheiro(por),Math.round(100*(de-por)/de)+'% de desconto',cupom.checked?'Cupom fictício: DEMO10':'','','Link de afiliado: [LINK_AFILIADO]'].join('\n')
+}
+function listar(){
+  const itens=grupos[categoria.selectedIndex],lista=document.querySelector('#lista')
+  lista.replaceChildren()
+  itens.forEach((item,i)=>{
+    const [nome,de,por]=item,linha=document.createElement('article')
+    linha.className='linha'
+    linha.innerHTML='<div><b>'+(i+1)+'º · '+nome+'</b><br><s>'+dinheiro(de)+'</s> <strong>'+dinheiro(por)+'</strong></div><button>Ver oferta</button>'
+    linha.querySelector('button').onclick=()=>revisar(item)
+    lista.append(linha)
+  })
+  revisar(itens[0])
+}
+categoria.onchange=listar
+cupom.onchange=()=>revisar(escolhido)
+listar()
+</script></html>
